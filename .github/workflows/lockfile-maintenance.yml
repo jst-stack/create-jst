@@ -57,3 +57,16 @@ jobs:
           git commit -m "chore: refresh lockfile"
           git push --force origin chore/lockfile-maintenance
           gh pr create --draft --base main --head chore/lockfile-maintenance             --title "chore: refresh lockfile"             --body "Scheduled lockfile maintenance. Mark ready for review to run CI, then merge through the queue." || true
+
+      - name: Announce blocked PR creation
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh pr list --head chore/lockfile-maintenance --state open --json number --jq '.[0].number' | grep -q .; then
+            exit 0
+          fi
+          existing=$(gh issue list --state open --search 'Lockfile refresh available in:title' --json number --jq '.[0].number')
+          if [ -z "$existing" ]; then
+            gh issue create --title 'Lockfile refresh available' --body 'The scheduled job pushed chore/lockfile-maintenance but cannot open a pull request because the organization blocks GitHub Actions from creating pull requests. Open the PR manually.'
+          fi

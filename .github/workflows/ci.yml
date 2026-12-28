@@ -6,6 +6,8 @@ on:
   pull_request:
   merge_group:
   workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * *'
 
 permissions:
   contents: read
@@ -41,9 +43,12 @@ jobs:
           done < <(if [ -n "$BASE_SHA" ]; then git diff --name-only "$BASE_SHA" "$HEAD_SHA"; else echo package.json; fi)
 
           echo "full=$full" >> "$GITHUB_OUTPUT"
-          if [ "$full" = true ]; then
+          if [ "$full" = true ] && [ "$GITHUB_EVENT_NAME" = schedule ]; then
             echo 'verify-matrix={"include":[{"os":"ubuntu-latest","node":"22.14.0"},{"os":"ubuntu-latest","node":"24.15.0"},{"os":"macos-latest","node":"22.14.0"},{"os":"macos-latest","node":"24.15.0"},{"os":"windows-latest","node":"22.14.0"},{"os":"windows-latest","node":"24.15.0"}]}' >> "$GITHUB_OUTPUT"
             echo 'generated-matrix={"include":[{"os":"ubuntu-latest","package-manager":"npm"},{"os":"ubuntu-latest","package-manager":"pnpm"},{"os":"macos-latest","package-manager":"npm"},{"os":"windows-latest","package-manager":"pnpm"}]}' >> "$GITHUB_OUTPUT"
+          elif [ "$full" = true ]; then
+            echo 'verify-matrix={"include":[{"os":"ubuntu-latest","node":"22.14.0"},{"os":"ubuntu-latest","node":"24.15.0"},{"os":"windows-latest","node":"22.14.0"},{"os":"windows-latest","node":"24.15.0"}]}' >> "$GITHUB_OUTPUT"
+            echo 'generated-matrix={"include":[{"os":"ubuntu-latest","package-manager":"npm"},{"os":"ubuntu-latest","package-manager":"pnpm"},{"os":"windows-latest","package-manager":"pnpm"}]}' >> "$GITHUB_OUTPUT"
           else
             echo 'verify-matrix={"include":[{"os":"ubuntu-latest","node":"24.15.0"},{"os":"windows-latest","node":"24.15.0"}]}' >> "$GITHUB_OUTPUT"
             echo 'generated-matrix={"include":[{"os":"ubuntu-latest","package-manager":"npm"},{"os":"ubuntu-latest","package-manager":"pnpm"}]}' >> "$GITHUB_OUTPUT"

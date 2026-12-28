@@ -51,15 +51,15 @@ test('detects the current project stack and rejects non-JST projects', async () 
 		await writeFile(join(root, 'skills/frontend-architecture/SKILL.md'), '# Architecture\n')
 		await writeFile(join(root, 'package.json'), JSON.stringify({
 			name: 'orbit',
-			scripts: { 'create:slice': 'node scripts/create-slice.mjs' },
-			dependencies: { zustand: '^5.0.0' },
+			scripts: { check: 'npm run lint', 'create:slice': 'node scripts/create-slice.mjs' },
+			dependencies: { '@jst-stack/eslint-plugin': '^0.5.3', zustand: '^5.0.0' },
 			devDependencies: { tailwindcss: '^4.0.0' },
 		}))
 
 		const project = await createNodeMcpGateway().inspectProject(root)
-		assert.deepEqual(project.stack, ['tailwindcss@^4.0.0', 'zustand@^5.0.0'])
+		assert.deepEqual(project.stack, ['@jst-stack/eslint-plugin@^0.5.3', 'tailwindcss@^4.0.0', 'zustand@^5.0.0'])
 		await writeFile(join(root, 'package.json'), JSON.stringify({ name: 'not-jst' }))
-		await assert.rejects(createNodeMcpGateway().inspectProject(root), /create:slice/u)
+		await assert.rejects(createNodeMcpGateway().inspectProject(root), /not a JST project/u)
 	} finally {
 		await rm(root, { force: true, recursive: true })
 	}

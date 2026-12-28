@@ -76,3 +76,41 @@ test(
 	},
 	{ timeout: 1_200_000 },
 )
+
+test(
+	'a generated slice passes the gate with zero manual edits',
+	async (context) => {
+		const packageManager = process.env.JST_TEST_PACKAGE_MANAGER
+		if (!packageManager) {
+			context.skip('Set JST_TEST_PACKAGE_MANAGER to npm or pnpm.')
+			return
+		}
+
+		const temporaryRoot = await mkdtemp(join(await realpath(tmpdir()), `create-jst-slice-${packageManager}-`))
+		const projectRoot = join(temporaryRoot, 'app')
+		const templateArguments = process.env.JST_TEST_TEMPLATE ? ['--template', process.env.JST_TEST_TEMPLATE] : []
+		const shell = process.platform === 'win32'
+
+		try {
+			await execute(process.execPath, [cliPath, projectRoot, '--yes', '--package-manager', packageManager, ...templateArguments], {
+				timeout: 600_000,
+			})
+			await execute(
+				packageManager,
+				['run', 'create:slice', '--', 'entity', 'orderHistory', '--repository', '--stateful', '--ui', '--tests'],
+				{ cwd: projectRoot, shell, timeout: 600_000 },
+			)
+			await execute(packageManager, ['run', 'check'], {
+				cwd: projectRoot,
+				shell,
+				timeout: 600_000,
+			})
+			const publicApi = await readFile(join(projectRoot, 'src', 'entities', 'orderHistory', 'orderHistory.public.ts'), 'utf8')
+			assert.match(publicApi, /invalidateOrderHistory/u)
+		}
+		finally {
+			await rm(temporaryRoot, { force: true, recursive: true })
+		}
+	},
+	{ timeout: 1_200_000 },
+)

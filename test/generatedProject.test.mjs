@@ -37,7 +37,7 @@ test(
 				timeout: 600_000,
 			})
 
-			await execute(packageManager, ['run', 'create:slice', '--', 'feature', 'readingList', '--stateful'], {
+			await execute(packageManager, ['run', 'create:slice', '--', 'feature', 'readingList', '--stateful', '--standalone'], {
 				cwd: projectRoot,
 				shell: process.platform === 'win32',
 				timeout: 600_000,
@@ -97,7 +97,7 @@ test(
 			})
 			await execute(
 				packageManager,
-				['run', 'create:slice', '--', 'entity', 'orderHistory', '--repository', '--stateful', '--ui', '--tests'],
+				['run', 'create:slice', '--', 'entity', 'orderHistory', '--repository', '--stateful', '--ui', '--tests', '--standalone'],
 				{ cwd: projectRoot, shell, timeout: 600_000 },
 			)
 			await execute(packageManager, ['run', 'check'], {

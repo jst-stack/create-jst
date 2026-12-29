@@ -7,7 +7,8 @@ Notable changes to `create-jst` are documented here.
 - Share project detection between the CLI and the migration guide.
 - Add the end-to-end gate report and its regression test.
 - Document migrating an existing project to the enforceable contracts.
-- Pin JST `v0.4.42`.
+- Pin JST `v0.4.43`.
+- Scaffold standalone slices with `--standalone` in generated-project tests.
 
 ## 0.4.40
 

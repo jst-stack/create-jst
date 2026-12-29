@@ -55,6 +55,10 @@ async function runMcpSetup(argv, environment, injectedApplication) {
 		throw new Error('Usage: create-jst mcp setup [--dry-run]')
 	}
 	const setup = parseMcpSetupCommand(argv.slice(1))
+	if (setup.help === true) {
+		environment.stdout.write('Usage: create-jst mcp setup [--dry-run]\n')
+		return
+	}
 	const application = injectedApplication ?? createProjectApplication()
 	const result = await application.mcpSetup.execute({ projectRoot: environment.cwd(), ...setup })
 	environment.stdout.write(`${JSON.stringify(result, null, 2)}\n`)

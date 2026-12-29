@@ -2,6 +2,14 @@
 
 Notable changes to `create-jst` are documented here.
 
+## 1.0.0
+
+- Share project detection between the CLI and the migration guide.
+- Add the end-to-end gate report and its regression test.
+- Document migrating an existing project to the enforceable contracts.
+- Pin JST `v0.4.43`.
+- Scaffold standalone slices with `--standalone` in generated-project tests.
+
 ## 0.4.40
 
 - Add `create-jst mcp setup` (and `--dry-run`) so a generated project registers `@jst-stack/mcp` with Pi instead of hand-editing `mcp.json` and `settings.json`.

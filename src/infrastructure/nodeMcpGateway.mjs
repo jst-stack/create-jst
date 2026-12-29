@@ -1,5 +1,6 @@
 import { execFile, spawn } from 'node:child_process'
 import { access, readFile } from 'node:fs/promises'
+import { inspectMarkers } from '../domain/projectMarker.mjs'
 import { join, resolve } from 'node:path'
 import process from 'node:process'
 import { promisify } from 'node:util'
@@ -13,19 +14,17 @@ export function createNodeMcpGateway({ timeout = 600_000 } = {}) {
 
 	async function inspectProject(projectRoot) {
 		const root = resolve(projectRoot)
-		let manifest
-		try {
-			manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
-		} catch {
-			throw new Error(`Could not read package.json in ${root}. Run this command from a JST project.`)
+		const { manifest, missing } = await inspectMarkers({
+			readJson: async (path) => JSON.parse(await readFile(path, 'utf8')),
+			readText: async (path) => readFile(path, 'utf8'),
+			root,
+		})
+		if (missing.length > 0) {
+			throw new Error(`${root} is not a JST project: missing ${missing.join(', ')}.`)
 		}
-		if (typeof manifest.scripts?.['create:slice'] !== 'string') {
+		if (typeof manifest?.scripts?.['create:slice'] !== 'string') {
 			throw new Error(`No create:slice script found in ${root}; this is not a JST project.`)
 		}
-		await Promise.all([
-			access(join(root, 'jst.config.ts')),
-			access(join(root, 'skills/frontend-architecture/SKILL.md')),
-		])
 		const packages = [
 			...Object.entries(manifest.dependencies ?? {}),
 			...Object.entries(manifest.devDependencies ?? {}),

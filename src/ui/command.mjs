@@ -43,9 +43,12 @@ export function parseMcpSetupCommand(args) {
 	const parsed = parseArgs({
 		allowPositionals: true,
 		args,
-		options: { 'dry-run': { type: 'boolean' } },
+		options: { 'dry-run': { type: 'boolean' }, 'help': { short: 'h', type: 'boolean' } },
 		strict: true,
 	})
+	if (parsed.values.help) {
+		return { help: true }
+	}
 	if (parsed.positionals.length) {
 		throw new Error('Usage: create-jst mcp setup [--dry-run]')
 	}

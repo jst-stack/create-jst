@@ -38,6 +38,8 @@ test('migration writes jst.config.ts importing from the package root', () => {
 	migrations[0].apply(files)
 	assert.match(files.get('jst.config.ts'), /@jst-stack\/eslint-plugin'\n/u)
 	assert.doesNotMatch(files.get('jst.config.ts'), /eslint-plugin\/policy/u)
+	assert.match(files.get('jst.config.ts'), /quality\/no-dangerous-html/u)
+	assert.match(files.get('jst.config.ts'), /moduleExtension: 'css'/u)
 })
 
 test('terminates safely for adversarial migration versions', () => {

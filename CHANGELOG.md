@@ -2,6 +2,11 @@
 
 Notable changes to `create-jst` are documented here.
 
+## 1.0.1
+
+- Keep the generated policy exceptions and style module extension when migrating a project to `jst.config.ts`.
+- Pin JST `v0.4.44`.
+
 ## 1.0.0
 
 - Share project detection between the CLI and the migration guide.

@@ -2,6 +2,10 @@
 
 Notable changes to `create-jst` are documented here.
 
+## 1.0.2
+
+- Pin JST `v0.4.45`, which ships `@jst-stack/mcp` 1.0.1.
+
 ## 1.0.1
 
 - Keep the generated policy exceptions and style module extension when migrating a project to `jst.config.ts`.

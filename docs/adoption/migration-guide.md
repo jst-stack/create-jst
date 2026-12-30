@@ -1,6 +1,6 @@
 # Migrating to JST enforceable contracts
 
-This guide lists the typical repair for each contract category introduced in the major release. Every contract is enabled by default as a hard failure; there is no project-wide switch-off. The only permitted relief is a scoped exception record in `jst-exceptions.json` carrying an owner, a reason, and an expiry date.
+This guide lists the typical repair for each contract category introduced in the major release. Every contract is enabled by default as a hard failure; there is no project-wide switch-off. The only permitted relief is a scoped exception record in `jst.config.ts` (or the file named by `contracts.suppressions.file`) carrying an owner, a reason, and an expiry date.
 
 ## 1. Data boundary (`jst/dto-contract`, `jst/transport-boundary`)
 
